@@ -1,0 +1,124 @@
+﻿@{
+    ViewData["Title"] = "Billing";
+}
+<h1>@ViewData["Title"]</h1>
+
+
+<p class="fs-5 mb-3 lh-lg">
+    Please fill out this form to calculate the cost for me to tell you more about F1
+</p>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form id="billingForm" novalidate>
+            <div class="row g-3 align-items-center mb-3">
+                <label for="hoursInput" class="col-sm-3 col-form-label">Hours needed</label>
+                <div class="col-sm-6">
+                    <input type="number"
+                           id="hoursInput"
+                           name="hours"
+                           class="form-control"
+                           placeholder="Enter number of hours"
+                           min="0.01"
+                           step="0.1"
+                           required
+                           aria-describedby="hoursHelp" />
+                    <div class="invalid-feedback">
+                        Please enter a positive number of hours.
+                    </div>
+                    <div id="hoursHelp" class="form-text">Use decimals for partial hours (e.g. 1.5).</div>
+                </div>
+            </div>
+
+            <div class="row g-3 align-items-center mb-3">
+                <label for="rateInput" class="col-sm-3 col-form-label">Rate (per hour)</label>
+                <div class="col-sm-6">
+                    <!-- readonly box showing the hourly rate; change value here if needed -->
+                    <input type="text"
+                           id="rateInput"
+                           class="form-control-plaintext border rounded py-2 px-3"
+                           value="$75.00"
+                           readonly
+                           aria-readonly="true"
+                           data-rate="75.00" />
+                </div>
+            </div>
+
+            <div class="row g-3 align-items-center mb-3">
+                <div class="col-sm-3"></div>
+                <div class="col-sm-6 d-flex gap-2">
+                    <button type="button" id="calculateBtn" class="btn btn-primary">Calculate total</button>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Back to Home</a>
+                </div>
+            </div>
+
+            <div class="row g-3 align-items-center">
+                <label for="totalOutput" class="col-sm-3 col-form-label">Total</label>
+                <div class="col-sm-6">
+                    <input type="text"
+                           id="totalOutput"
+                           class="form-control"
+                           value="$0.00"
+                           readonly
+                           aria-live="polite" />
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function ($) {
+            $(function () {
+                var $form = $('#billingForm');
+                var $hours = $('#hoursInput');
+                var $rate = $('#rateInput');
+                var $calculateBtn = $('#calculateBtn');
+                var $total = $('#totalOutput');
+
+                var rate = parseFloat($rate.data('rate')) || 0;
+
+                function formatCurrency(value) {
+                    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
+                }
+
+                function validateHours() {
+                    var val = parseFloat($.trim($hours.val()));
+                    if (isNaN(val) || val <= 0) {
+                        $hours.addClass('is-invalid').removeClass('is-valid');
+                        return false;
+                    } else {
+                        $hours.removeClass('is-invalid').addClass('is-valid');
+                        return true;
+                    }
+                }
+
+                // Real-time validation
+                $hours.on('input change', function () {
+                    var v = $.trim($(this).val());
+                    $(this).val(v);
+                    validateHours();
+                });
+
+                $calculateBtn.on('click', function (e) {
+                    e.preventDefault();
+                    if (!validateHours()) {
+                        $hours.focus();
+                        return;
+                    }
+
+                    var hours = parseFloat($hours.val());
+                    var total = hours * rate;
+                    $total.val(formatCurrency(total));
+                });
+
+                // Prevent accidental full-form submit (Enter)
+                $form.on('submit', function (e) {
+                    e.preventDefault();
+                    $calculateBtn.trigger('click');
+                });
+            });
+        })(jQuery);
+    </script>
+}
